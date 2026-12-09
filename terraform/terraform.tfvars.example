@@ -1,0 +1,3 @@
+project_id  = "your-project-id-in-gcp"
+region      = "us-east1"
+bucket_name = "imgw-raw-data-your-unique-sufiks" # Name must be globally unique!
