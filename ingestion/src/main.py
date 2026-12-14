@@ -11,7 +11,7 @@ from src.config import (
     GCS_BUCKET_NAME,
     IMGW_SYNOP_URL,
     BQ_DATASET,
-    BQ_TABLE
+    BQ_TABLE_API
 )
 
 logging.basicConfig(
@@ -109,7 +109,7 @@ def run() -> str:
     )
     gcs_uri = upload_to_gcs(GCS_BUCKET_NAME, blob_path, ndjson_data)
 
-    table_id = f"{GCP_PROJECT_ID}.{BQ_DATASET}.{BQ_TABLE}"
+    table_id = f"{GCP_PROJECT_ID}.{BQ_DATASET}.{BQ_TABLE_API}"
     load_to_bigquery(gcs_uri, table_id)
 
 if __name__ == "__main__":
