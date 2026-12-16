@@ -4,13 +4,31 @@ main:
         assign:
           - project_id: ${sys.get_env("GOOGLE_CLOUD_PROJECT_ID")}
           - region: ${sys.get_env("GOOGLE_CLOUD_LOCATION")}
+          - imgw_status: {}
+          - gios_status: {}
 
-    - run_imgw_ingestion:
-        call: googleapis.run.v1.namespaces.jobs.run
-        args:
-          name: ${"namespaces/" + project_id + "/jobs/imgw-ingest-job"}
-          location: ${region}
-        result: ingest_status
+    - run_ingestion_in_parallel:
+        parallel:
+          shared: [imgw_status, gios_status]
+          branches:
+            - imgw:
+                steps:
+                  - run_imgw_ingestion:
+                      call: googleapis.run.v1.namespaces.jobs.run
+                      args:
+                        name: ${"namespaces/" + project_id + "/jobs/imgw-ingest-job"}
+                        location: ${region}
+                      result: imgw_status
+            - gios:
+                steps:
+                  - run_gios_ingestion:
+                      call: googleapis.run.v1.namespaces.jobs.run
+                      args:
+                        name: ${"namespaces/" + project_id + "/jobs/gios-air-quality-ingest-job"}
+                        location: ${region}
+                      connector_params:
+                        timeout: 4200
+                      result: gios_status
 
     - run_dbt_transformations:
         call: googleapis.run.v1.namespaces.jobs.run
@@ -21,5 +39,6 @@ main:
 
     - finish:
         return:
-          ingest_execution: ${ingest_status.metadata.name}
+          imgw_execution: ${imgw_status.metadata.name}
+          gios_execution: ${gios_status.metadata.name}
           dbt_execution: ${dbt_status.metadata.name}

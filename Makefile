@@ -11,7 +11,7 @@ IMAGE_TAG      ?= latest
 INGEST_IMAGE = $(REGION)-docker.pkg.dev/$(GCP_PROJECT_ID)/$(REPO_NAME)/ingestion:$(IMAGE_TAG)
 DBT_IMAGE    = $(REGION)-docker.pkg.dev/$(GCP_PROJECT_ID)/$(REPO_NAME)/dbt:$(IMAGE_TAG)
 
-.PHONY: help setup tf-init tf-plan tf-apply tf-destroy build-push run-ingest run-dbt run-workflow test lint dbt-local
+.PHONY: help setup tf-init tf-plan tf-apply tf-destroy build-push run-ingest run-gios run-dbt run-workflow test lint dbt-local
 
 help: ## Display the list of available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -51,6 +51,9 @@ build-push: ## Build and push both Docker images to GCP Artifact Registry
 # --- CLOUD PIPELINE EXECUTION ---
 run-ingest: ## Manually trigger the IMGW ingestion job in Cloud Run
 	gcloud run jobs execute imgw-ingest-job --region=$(REGION) --wait
+
+run-gios: ## Manually trigger the GIOS air quality ingestion job in Cloud Run
+	gcloud run jobs execute gios-air-quality-ingest-job --region=$(REGION) --wait
 
 run-dbt: ## Manually trigger the dbt transformation job in Cloud Run
 	gcloud run jobs execute dbt-transform-job --region=$(REGION) --wait

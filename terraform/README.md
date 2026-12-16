@@ -9,7 +9,8 @@ Running this configuration creates the following GCP resources:
 * **Google Cloud Storage (GCS):** A Data Lake bucket for raw NDJSON files ingested from the IMGW API, configured with a lifecycle policy to transition older files to a cheaper storage class (`NEARLINE` by default).
 * **BigQuery Datasets:** Three datasets representing the Medallion architecture layers: `raw`, `staging`, and `marts`.
 * **Artifact Registry:** A private Docker repository (`imgw-repo`) to store container images for the ingestion and `dbt` jobs.
-* **IAM & Service Account:** A dedicated service account (`imgw-pipeline-sa`) with least-privilege permissions to read/write GCS objects, execute BigQuery jobs, and invoke Cloud Run/Workflows.
+* **Cloud Run Jobs:** Jobs for IMGW ingestion, standalone GIOS air-quality ingestion, and `dbt` transformations.
+* **IAM & Service Account:** A dedicated service account (`imgw-pipeline-sa`) with permissions to read/write GCS objects, execute BigQuery jobs, and invoke Cloud Run/Workflows.
 
 ## Prerequisites
 
@@ -56,6 +57,17 @@ make tf-apply  # Provision the resources in GCP
 ```
 
 *(Alternatively, you can run `terraform init`, `terraform plan`, and `terraform apply` directly inside the `terraform/` directory).*
+
+### Run the GIOS air-quality ingestion
+
+The GIOS Cloud Run Job is provisioned separately from the scheduled IMGW workflow. After building and pushing the ingestion image, run it manually from the repository root:
+
+```bash
+make build-push
+make run-gios
+```
+
+The job writes timestamped NDJSON files under `air_quality_gios/` in the raw GCS bucket, then appends the measurements to `raw.air_quality_gios` in BigQuery.
 
 ## Cleanup
 
