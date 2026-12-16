@@ -45,3 +45,10 @@ models:
     marts:
       +schema: marts
       +materialized: incremental
+
+tests:
+  +severity: warn          # default
+  meteo_air_condition:
+    +severity: error       # for project
+    staging:
+      +severity: warn

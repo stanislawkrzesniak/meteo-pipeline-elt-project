@@ -1,0 +1,146 @@
+version: 2
+
+models:
+  - name: stg_imgw_synop_api
+    description: "Deduplicated, cleaned, and type-cast hourly synoptic weather observations from IMGW."
+    columns:
+      - name: measurement_id
+        description: "Primary key generated from uppercase station name and hourly timestamp (YYYYMMDDHH)."
+        tests:
+          - unique
+          - not_null
+
+      - name: api_station_id
+        description: "Trimmed IMGW station identifier."
+        tests:
+          - not_null
+
+      - name: station_name
+        description: "Standardized uppercase name of the synoptic weather station."
+        tests:
+          - not_null
+
+      - name: measured_at
+        description: "Observation timestamp in UTC."
+        tests:
+          - not_null
+
+      - name: temperature_c
+        description: "Air temperature in degrees Celsius (°C)."
+
+      - name: wind_speed_ms
+        description: "Wind speed in meters per second (m/s)."
+
+      - name: wind_direction_deg
+        description: "Wind direction in meteorological degrees (0–360°)."
+
+      - name: relative_humidity_pct
+        description: "Relative air humidity percentage (%)."
+
+      - name: total_precipitation_mm
+        description: "Total accumulated precipitation measured as a sum from last 24h measured on 6:00 each day in millimeters (mm)."
+
+      - name: pressure_hpa
+        description: "Atmospheric pressure reduced to sea level in hectopascals (hPa)."
+
+      - name: ingested_at
+        description: "Timestamp indicating when the raw record was loaded into BigQuery."
+        tests:
+          - not_null
+  - name: stg_imgw_synop_csv
+    description: "Deduplicated, cleaned, and type-cast historical synoptic observations from IMGW CSV archives, including measurement quality status flags."
+    columns:
+      - name: measurement_id
+        description: "Primary key generated from uppercase station name and hourly UTC timestamp (YYYYMMDDHH)."
+        tests:
+          - unique
+          - not_null
+
+      - name: csv_station_code
+        description: "Trimmed IMGW historical station code."
+        tests:
+          - not_null
+
+      - name: station_name
+        description: "Standardized uppercase name of the synoptic weather station."
+        tests:
+          - not_null
+
+      - name: measured_at
+        description: "Observation timestamp in UTC."
+        tests:
+          - not_null
+
+      - name: cloudiness
+        description: "Total cloud cover in octas (0–8 scale)."
+      - name: cloudiness_status
+        description: "Quality status flag for cloudiness measurement."
+        tests:
+          - accepted_values:
+              values: ['VALID', 'MISSING', 'NO_PHENOMENON', 'UNKNOWN']
+
+      - name: wind_direction_deg
+        description: "Wind direction in meteorological degrees (0–360°)."
+      - name: wind_direction_deg_status
+        description: "Quality status flag for wind direction measurement."
+        tests:
+          - accepted_values:
+              values: ['VALID', 'MISSING', 'NO_PHENOMENON', 'UNKNOWN']
+
+      - name: wind_speed_ms
+        description: "Wind speed in meters per second (m/s)."
+      - name: wind_speed_ms_status
+        description: "Quality status flag for wind speed measurement."
+        tests:
+          - accepted_values:
+              values: ['VALID', 'MISSING', 'NO_PHENOMENON', 'UNKNOWN']
+
+      - name: temperature_c
+        description: "Air temperature in degrees Celsius (°C)."
+      - name: temperature_c_status
+        description: "Quality status flag for temperature measurement."
+        tests:
+          - accepted_values:
+              values: ['VALID', 'MISSING', 'NO_PHENOMENON', 'UNKNOWN']
+
+      - name: relative_humidity_pct
+        description: "Relative air humidity percentage (%)."
+      - name: relative_humidity_pct_status
+        description: "Quality status flag for relative humidity measurement."
+        tests:
+          - accepted_values:
+              values: ['VALID', 'MISSING', 'NO_PHENOMENON', 'UNKNOWN']
+
+      - name: absolute_pressure_hpa
+        description: "Local (station) atmospheric pressure at station elevation in hectopascals (hPa)."
+      - name: absolute_pressure_hpa_status
+        description: "Quality status flag for station pressure measurement."
+        tests:
+          - accepted_values:
+              values: ['VALID', 'MISSING', 'NO_PHENOMENON', 'UNKNOWN']
+
+      - name: pressure_sea_level_hpa
+        description: "Atmospheric pressure reduced to sea level in hectopascals (hPa)."
+      - name: pressure_sea_level_hpa_status
+        description: "Quality status flag for sea-level pressure measurement."
+        tests:
+          - accepted_values:
+              values: ['VALID', 'MISSING', 'NO_PHENOMENON', 'UNKNOWN']
+
+      - name: total_precipitation_6h_mm
+        description: "Accumulated precipitation over 6 hours in millimeters (mm)."
+      - name: total_precipitation_6h_mm_status
+        description: "Quality status flag for 6-hour precipitation measurement."
+        tests:
+          - accepted_values:
+              values: ['VALID', 'MISSING', 'NO_PHENOMENON', 'UNKNOWN']
+
+      - name: source_file
+        description: "Name of the source CSV archive file ingested from IMGW."
+        tests:
+          - not_null
+
+      - name: ingested_at
+        description: "Timestamp indicating when the raw record was loaded into BigQuery."
+        tests:
+          - not_null

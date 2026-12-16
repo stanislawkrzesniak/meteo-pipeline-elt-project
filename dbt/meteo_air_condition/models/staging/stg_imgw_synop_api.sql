@@ -45,8 +45,4 @@ select
     *
 from cleaned
 
--- Sample records for dev environment using date filter
-{% if target.name == 'dev' %}
-where measured_at >= timestamp("{{ var('dev_start_date') }}") 
-    and measured_at < timestamp("{{ var('dev_end_date') }}")
-{% endif %}
+{{ filter_dev_date_range() }}

@@ -7,8 +7,34 @@ sources:
     tables:
       - name: imgw_synop
         description: "Hourly synoptic data from IMGW public API"
+        columns:
+          - name: id_stacji
+            tests:
+              - not_null
+          - name: data_pomiaru
+            tests:
+              - not_null
+          - name: godzina_pomiaru
+            tests:
+              - not_null
       - name: imgw_synop_csv
         description: "Verified historical/monthly synoptic data from IMGW CSV archives"
+        columns:
+          - name: kod_stacji
+            tests:
+              - not_null
+          - name: rok
+            tests:
+              - not_null
+          - name: miesiac
+            tests:
+              - not_null
+          - name: dzien
+            tests:
+              - not_null
+          - name: godzina
+            tests:
+              - not_null
 
   - name: gios
     database: "{{ env_var('GCP_PROJECT_ID') }}"

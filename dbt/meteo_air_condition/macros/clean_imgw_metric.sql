@@ -1,5 +1,5 @@
 {% macro clean_imgw_metric(value_col, flag_col, alias_prefix, data_type='FLOAT64', zero_on_no_phenomenon=false) %}
-    -- 1. Oczyszczona wartość pomiaru
+    -- 1. Cleared measurement value
     case
         when trim(cast({{ flag_col }} as string)) = '8' then null
         when trim(cast({{ flag_col }} as string)) = '9' then
@@ -11,7 +11,7 @@
         else safe_cast(trim(cast({{ value_col }} as string)) as {{ data_type }})
     end as {{ alias_prefix }},
 
-    -- 2. Status (odpowiednik enuma)
+    -- 2. Status (like enum)
     case
         when {{ flag_col }} is null or trim(cast({{ flag_col }} as string)) = '' then 'VALID'
         when trim(cast({{ flag_col }} as string)) = '8' then 'MISSING'
