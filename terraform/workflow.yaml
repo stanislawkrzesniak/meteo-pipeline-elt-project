@@ -26,8 +26,6 @@ main:
                       args:
                         name: ${"namespaces/" + project_id + "/jobs/gios-air-quality-ingest-job"}
                         location: ${region}
-                      connector_params:
-                        timeout: 4200
                       result: gios_status
 
     - run_dbt_transformations:

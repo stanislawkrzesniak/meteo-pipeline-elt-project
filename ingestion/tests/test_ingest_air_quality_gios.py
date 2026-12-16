@@ -1,7 +1,67 @@
 import json
 from datetime import UTC, datetime
+from unittest.mock import Mock
+
+import pytest
+import requests
 
 from src import ingest_air_quality_gios
+
+
+def test_get_json_only_treats_http_400_as_empty_when_requested():
+    response = Mock(status_code=400)
+    response.raise_for_status.side_effect = requests.HTTPError("400 Bad Request")
+    session = Mock()
+    session.get.return_value = response
+
+    with pytest.raises(requests.HTTPError):
+        ingest_air_quality_gios.get_json(session, "https://example.test/stations")
+
+    assert (
+        ingest_air_quality_gios.get_json(
+            session, "https://example.test/sensor-data", empty_on_400=True
+        )
+        == {}
+    )
+    response.raise_for_status.assert_called_once()
+    response.json.assert_not_called()
+
+
+def test_fetch_measurements_skips_sensor_with_http_400():
+    station_response = Mock(status_code=200)
+    station_response.json.return_value = {
+        "Lista stacji pomiarowych": [{"Identyfikator stacji": 1}]
+    }
+    sensors_response = Mock(status_code=200)
+    sensors_response.json.return_value = {
+        "Lista stanowisk pomiarowych dla podanej stacji": [
+            {"Identyfikator stanowiska": 2},
+            {"Identyfikator stanowiska": 3},
+        ]
+    }
+    empty_response = Mock(status_code=400)
+    measurement_response = Mock(status_code=200)
+    measurement_response.json.return_value = {
+        "Lista danych pomiarowych": [
+            {"Kod stanowiska": "station-3", "Data": "2026-12-16", "Wartość": 12.5}
+        ]
+    }
+    session = Mock()
+    session.get.side_effect = [
+        station_response,
+        sensors_response,
+        empty_response,
+        measurement_response,
+    ]
+
+    assert ingest_air_quality_gios.fetch_measurements(session) == [
+        {
+            "sensor_id": "3",
+            "Kod stanowiska": "station-3",
+            "Data": "2026-12-16",
+            "Wartość": 12.5,
+        }
+    ]
 
 
 def test_transform_to_ndjson_keeps_measurement_as_json():

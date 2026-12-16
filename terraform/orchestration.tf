@@ -9,7 +9,9 @@ resource "google_cloud_run_v2_job" "ingest_job" {
       timeout         = "300s"
 
       containers {
-        image = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.docker_repo.repository_id}/ingestion:latest"
+        image   = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.docker_repo.repository_id}/ingestion:latest"
+        command = ["/app/.venv/bin/python"]
+        args    = ["-m", "src.main"]
 
         env {
           name  = "GCP_PROJECT_ID"
@@ -45,7 +47,7 @@ resource "google_cloud_run_v2_job" "gios_air_quality_ingest_job" {
       timeout         = "3600s"
 
       containers {
-        image   = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.docker_repo.repository_id}/ingestion:latest"
+        image   = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.docker_repo.repository_id}/ingestion:gios-sensor-data-400-20261216"
         command = ["/app/.venv/bin/python"]
         args    = ["-m", "src.ingest_air_quality_gios"]
 

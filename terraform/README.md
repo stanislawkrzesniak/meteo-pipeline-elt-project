@@ -58,16 +58,15 @@ make tf-apply  # Provision the resources in GCP
 
 *(Alternatively, you can run `terraform init`, `terraform plan`, and `terraform apply` directly inside the `terraform/` directory).*
 
-### Run the GIOS air-quality ingestion
+### Run the ingestion workflow
 
-The GIOS Cloud Run Job is provisioned separately from the scheduled IMGW workflow. After building and pushing the ingestion image, run it manually from the repository root:
+The scheduled workflow runs the IMGW and GIOS ingestion jobs in parallel, then runs dbt after both ingestion jobs succeed. To trigger the full workflow manually from the repository root:
 
 ```bash
-make build-push
-make run-gios
+make run-workflow
 ```
 
-The job writes timestamped NDJSON files under `air_quality_gios/` in the raw GCS bucket, then appends the measurements to `raw.air_quality_gios` in BigQuery.
+To run only the GIOS ingestion job manually, use `make run-gios`. It writes timestamped NDJSON files under `air_quality_gios/` in the raw GCS bucket and appends the measurements to `raw.air_quality_gios` in BigQuery.
 
 ## Cleanup
 

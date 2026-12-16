@@ -24,8 +24,8 @@ MEASUREMENTS_TABLE_SCHEMA = [
     bigquery.SchemaField("sensor_id", "STRING"),
     bigquery.SchemaField("ingested_at", "TIMESTAMP"),
     bigquery.SchemaField("Kod stanowiska", "STRING"),
-    bigquery.SchemaField("Data", "TIMESTAMP"),
-    bigquery.SchemaField("Wartość", "FLOAT"),
+    bigquery.SchemaField("Data", "STRING"),
+    bigquery.SchemaField("Wartość", "STRING"),
 ]
 
 
@@ -40,8 +40,13 @@ def get_http_session() -> requests.Session:
     return session
 
 
-def get_json(session: requests.Session, url: str) -> dict:
+def get_json(
+    session: requests.Session, url: str, *, empty_on_400: bool = False
+) -> dict:
     response = session.get(url, timeout=REQUEST_TIMEOUT_SECONDS)
+    if response.status_code == 400 and empty_on_400:
+        logger.warning("GIOS sensor data request returned HTTP 400; skipping %s.", url)
+        return {}
     response.raise_for_status()
     payload = response.json()
     if not isinstance(payload, dict):
@@ -66,6 +71,7 @@ def fetch_measurements(session: requests.Session) -> list[dict]:
             f"{GIOS_API_BASE_URL}/station/sensors/{station_id}?size={PAGE_SIZE}"
         )
         sensors_payload = get_json(session, sensors_url)
+
         sensors = sensors_payload.get("Lista stanowisk pomiarowych dla podanej stacji")
         if not isinstance(sensors, list):
             raise TypeError(f"GIOS sensor response is invalid for station {station_id}.")
@@ -76,7 +82,9 @@ def fetch_measurements(session: requests.Session) -> list[dict]:
                 raise ValueError(f"GIOS sensor for station {station_id} has no ID.")
 
             data_url = f"{GIOS_API_BASE_URL}/data/getData/{sensor_id}?size={PAGE_SIZE}"
-            data_payload = get_json(session, data_url)
+            data_payload = get_json(session, data_url, empty_on_400=True)
+            if not data_payload:
+                continue
             sensor_measurements = data_payload.get("Lista danych pomiarowych")
             if not isinstance(sensor_measurements, list):
                 raise TypeError(f"GIOS measurement response is invalid for sensor {sensor_id}.")

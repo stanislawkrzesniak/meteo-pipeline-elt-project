@@ -14,5 +14,3 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY src/ ./src/
-
-CMD [".venv/bin/python", "-m", "src.main"]
