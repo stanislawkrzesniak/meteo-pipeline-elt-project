@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: imgw
+    database: "{{ env_var('GCP_PROJECT_ID') }}"
+    schema: raw
+    tables:
+      - name: imgw_synop
+        description: "Hourly synoptic data from IMGW public API"
+      - name: imgw_synop_csv
+        description: "Verified historical/monthly synoptic data from IMGW CSV archives"
+
+  - name: gios
+    database: "{{ env_var('GCP_PROJECT_ID') }}"
+    schema: raw
+    tables:
+      - name: air_quality_gios
+        description: "Hourly air condition data from GIOS public API"

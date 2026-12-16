@@ -81,4 +81,5 @@ scd_collapsed = (
 
 
 scd_collapsed.to_csv(
-    "../dbt_modelling/seeds/dim_imgw_stations_scd.csv", index=False, encoding="utf-8")
+    "../dbt/meteo_air_condition/seeds/dim_imgw_stations_scd.csv", index=False, encoding="utf-8"
+)

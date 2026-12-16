@@ -14,10 +14,6 @@ from src.config import (
     BQ_TABLE_API
 )
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(message)s",
-)
 logger = logging.getLogger(__name__)
 
 RAW_TABLE_SCHEMA = [
@@ -113,4 +109,9 @@ def run() -> str:
     load_to_bigquery(gcs_uri, table_id)
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(message)s",
+    )
+
     run()

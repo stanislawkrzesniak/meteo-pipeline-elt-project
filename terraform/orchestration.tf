@@ -1,4 +1,4 @@
-resource "google_cloud_run_v2_job" "ingest_job" {
+resource "google_cloud_run_v2_job" "imgw_ingest_job" {
   name     = "imgw-ingest-job"
   location = var.region
 
@@ -11,7 +11,7 @@ resource "google_cloud_run_v2_job" "ingest_job" {
       containers {
         image   = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.docker_repo.repository_id}/ingestion:latest"
         command = ["/app/.venv/bin/python"]
-        args    = ["-m", "src.main"]
+        args    = ["-m", "src.ingest_meteo_imgw"]
 
         env {
           name  = "GCP_PROJECT_ID"
@@ -47,7 +47,7 @@ resource "google_cloud_run_v2_job" "gios_air_quality_ingest_job" {
       timeout         = "3600s"
 
       containers {
-        image   = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.docker_repo.repository_id}/ingestion:gios-sensor-data-400-20261216"
+        image   = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.docker_repo.repository_id}/ingestion:latest"
         command = ["/app/.venv/bin/python"]
         args    = ["-m", "src.ingest_air_quality_gios"]
 
@@ -110,7 +110,7 @@ resource "google_workflows_workflow" "pipeline_workflow" {
 
   depends_on = [
     google_project_service_identity.workflows_agent,
-    google_cloud_run_v2_job.ingest_job,
+    google_cloud_run_v2_job.imgw_ingest_job,
     google_cloud_run_v2_job.gios_air_quality_ingest_job,
     google_cloud_run_v2_job.dbt_job
   ]

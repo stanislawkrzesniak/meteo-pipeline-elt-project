@@ -268,3 +268,12 @@ terraform.rc
 # planout
 
 *.ipynb
+
+
+# dbt 
+target/
+dbt_packages/
+dbt_modules/
+logs/
+.env
+.user.yml

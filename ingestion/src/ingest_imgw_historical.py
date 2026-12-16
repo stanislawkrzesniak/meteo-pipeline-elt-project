@@ -20,10 +20,7 @@ from src.config import (
 )
 from src.gcp_utils import load_records_to_bigquery, upload_bytes_to_gcs
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(message)s",
-)
+
 logger = logging.getLogger(__name__)
 
 CSV_COLUMN_INDEXES = {
@@ -171,5 +168,9 @@ def main(ingest_all: bool) -> None:
 
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(message)s",
+    )
     main()
 
