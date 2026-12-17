@@ -1,0 +1,165 @@
+version: 2
+
+models:
+  
+
+  - name: stg_gios_air_api
+    description: "Cleaned and deduplicated hourly air quality measurements ingested from GIOŚ."
+    columns:
+      - name: measurement_id
+        description: "Unique measurement identifier composed of sensor_code and and hourly UTC timestamp (YYYYMMDDHH)."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: sensor_id
+        description: "GIOŚ measurement sensor identifier."
+        data_tests:
+          - not_null
+
+      - name: sensor_code
+        description: "Station-parameter-mesurement_frequency code (e.g., DsCzerStraza-NO-1g)."
+        data_tests:
+          - not_null
+
+      - name: measurement_value
+        description: "Numeric measurement value (NULL if the raw reading was missing or invalid)."
+
+      - name: measured_at
+        description: "Measurement timestamp in the Europe/Warsaw timezone."
+        data_tests:
+          - not_null
+
+      - name: ingested_at
+        description: "Timestamp when the raw record was ingested into the RAW layer."
+        data_tests:
+          - not_null
+
+  - name: stg_gios_stations
+    description: "Cleaned and standardized metadata for GIOŚ air quality monitoring stations (both active and historical)."
+    columns:
+      - name: station_code
+        description: "Unique national identifier code of the monitoring station."
+        tests:
+          - unique
+          - not_null
+
+      - name: international_station_code
+        description: "International European Environment Agency (EEA) station code."
+
+      - name: station_name
+        description: "Official name of the monitoring station."
+        tests:
+          - not_null
+
+      - name: old_station_codes
+        description: "Comma-separated list of historical station codes used prior to station code standardization."
+
+      - name: opened_at
+        description: "Date when the monitoring station started operating."
+
+      - name: closed_at
+        description: "Date when the monitoring station was closed (NULL if still active)."
+
+      - name: station_type
+        description: "Classification of the station based on dominant emission sources."
+        tests:
+          - accepted_values:
+              values: ['background', 'traffic', 'industrial']
+
+      - name: area_type
+        description: "Classification of the surrounding area urbanization level."
+        tests:
+          - accepted_values:
+              values: ['urban', 'suburban', 'rural']
+
+      - name: station_kind
+        description: "Physical structure or housing type of the monitoring station."
+        tests:
+          - accepted_values:
+              values:
+                - 'stationary_container'
+                - 'mobile'
+                - 'distributed'
+                - 'indoor'
+                - 'freestanding_dust_sampler'
+
+      - name: voivodeship
+        description: "Polish administrative province (voivodeship) where the station is located."
+
+      - name: town
+        description: "City or town where the station is located."
+
+      - name: address
+        description: "Street address of the monitoring station."
+
+      - name: location_geog
+        description: "BigQuery GEOGRAPHY point (WGS84) representing the station's coordinates."
+        tests:
+          - not_null:
+              config:
+                severity: warn
+
+      - name: ingested_at
+        description: "UTC timestamp indicating when the raw metadata record was ingested into BigQuery."
+        tests:
+          - not_null
+
+  - name: stg_gios_sensors
+    description: "Cleaned and standardized metadata for individual measurement points (sensors) within GIOŚ monitoring stations."
+    columns:
+      - name: sensor_code
+        description: "Unique identifier code of the measurement point (sensor)."
+        tests:
+          - unique
+          - not_null
+
+      - name: station_code
+        description: "Foreign key referencing the parent monitoring station in stg_gios_stations."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_gios_stations')
+              field: station_code
+              config:
+                severity: warn
+
+      - name: station_name
+        description: "Name of the parent monitoring station."
+
+      - name: indicator_code
+        description: "Chemical symbol or short code of the measured pollutant (e.g., PM10, PM2.5, NO2)."
+        tests:
+          - not_null
+
+      - name: indicator_name
+        description: "Full Polish name of the measured pollutant."
+
+      - name: averaging_time
+        description: "Measurement averaging interval."
+        tests:
+          - accepted_values:
+              values: ['1h', '24h', '2w', '1m']
+
+      - name: measurement_type
+        description: "Method of measurement collection (automatic or manual)."
+        tests:
+          - accepted_values:
+              values: ['automatic', 'manual']
+
+      - name: opened_at
+        description: "Date when the measurement sensor was activated."
+
+      - name: closed_at
+        description: "Date when the measurement sensor was deactivated (NULL if still active)."
+
+      - name: voivodeship
+        description: "Polish administrative province (voivodeship) of the sensor."
+
+      - name: zone_name
+        description: "Air quality assessment zone name defined by GIOŚ."
+
+      - name: ingested_at
+        description: "UTC timestamp indicating when the raw metadata record was ingested into BigQuery."
+        tests:
+          - not_null

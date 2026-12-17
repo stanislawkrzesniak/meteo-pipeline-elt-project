@@ -35,12 +35,3 @@ sources:
           - name: godzina
             tests:
               - not_null
-
-  - name: gios
-    database: "{{ env_var('GCP_PROJECT_ID') }}"
-    schema: raw
-    tables:
-      - name: air_quality_gios
-        description: "Hourly air condition data from GIOS public API"
-      - name: air_quality_gios_historical
-        description: "Historical air condition data from GIOS archives"

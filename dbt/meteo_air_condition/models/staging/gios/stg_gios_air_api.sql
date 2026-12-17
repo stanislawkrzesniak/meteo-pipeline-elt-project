@@ -18,7 +18,7 @@ deduplicated as (
 cleaned as (
     select 
         trim(sensor_id) as sensor_id,
-        trim(`Kod stanowiska`) as measurement_code,
+        trim(`Kod stanowiska`) as sensor_code,
         safe_cast(trim(`Wartość`) as numeric) as measurement_value,
         timestamp_trunc(
             safe.parse_timestamp(
@@ -34,7 +34,7 @@ cleaned as (
 )
 
 select 
-    concat(measurement_code, '_', format_timestamp('%Y%m%d%H', measured_at)) as measurement_id,
+    concat(sensor_code, '_', format_timestamp('%Y%m%d%H', measured_at)) as measurement_id,
     *
 from cleaned
 

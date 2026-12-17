@@ -46,7 +46,7 @@ unioned as (
 cleaned as (
     select 
         trim(kod_stacji) as station_code,
-        trim(kod_stanowiska) as measurement_code,
+        trim(kod_stanowiska) as sensor_code,
         nullif(
             case
                 when wskaznik is null or lower(trim(wskaznik)) in ('jest', '') 
@@ -54,8 +54,8 @@ cleaned as (
                 else trim(wskaznik)
             end,
             ''
-        ) as indicator, 
-        trim(czas_usredniania) as averaging_time,
+        ) as indicator_code, 
+        {{ map_gios_averaging_time('czas_usredniania') }} as averaging_time,
         trim(jednostka) as unit,
         trim(plik_zrodlowy) as source_file,
         safe_cast(trim(wartosc) as numeric) as mesurement_value,
@@ -69,7 +69,7 @@ cleaned as (
         )as measured_at,
         ingested_at
     from unioned
-    qualify indicator is not null
+    qualify indicator_code is not null
         and measured_at is not null
 )
 
@@ -78,6 +78,6 @@ select
 from cleaned
 {{ filter_dev_date_range() }}
 qualify row_number() over(
-    partition by station_code, measured_at, indicator
+    partition by station_code, measured_at, indicator_code
     order by ingested_at desc
 ) = 1

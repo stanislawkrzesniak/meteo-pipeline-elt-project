@@ -19,7 +19,9 @@ GIOS_API_BASE_URL = os.getenv(
     "https://api.gios.gov.pl/pjp-api/v1/rest",
 )
 GIOS_ARCHIVE_BASE_URL = os.getenv("GIOS_ARCHIVE_BASE_URL", "https://powietrze.gios.gov.pl/pjp/archives")
-GIOS_METADATA_PATH = os.getenv("GIOS_METADATA_PATH", f"{GIOS_ARCHIVE_BASE_URL}/downloadFile/643 ") 
+GIOS_METADATA_PATH = f"{GIOS_ARCHIVE_BASE_URL}/downloadFile/643 "
+
+# GCS paths
 GCS_GIOS_PREFIX = os.getenv("GCS_GIOS_PREFIX", "gios/measurement_results_historical/")
 GCS_GIOS_METADATA_PREFIX = os.getenv("GCS_GIOS_METADATA_PREFIX", "gios/metadata/")
 
