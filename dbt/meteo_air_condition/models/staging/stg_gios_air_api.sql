@@ -19,11 +19,14 @@ cleaned as (
     select 
         trim(sensor_id) as sensor_id,
         trim(`Kod stanowiska`) as measurement_code,
-        safe_cast(trim(Wartość) as numeric) as measurement_value,
-        safe.parse_timestamp(
-            '%Y-%m-%d %H:%M:%S',
-            trim("Data"),
-            'Europe/Warsaw'
+        safe_cast(trim(`Wartość`) as numeric) as measurement_value,
+        timestamp_trunc(
+            safe.parse_timestamp(
+                '%Y-%m-%d %H:%M:%E*S',
+                trim(`Data`),
+                'Europe/Warsaw'
+            ),
+            hour
         ) as measured_at,
         ingested_at
     from deduplicated
@@ -31,7 +34,7 @@ cleaned as (
 )
 
 select 
-    concat(sensor_id, '_', format_timestamp('%Y%m%d%H', measured_at)) as measurement_id,
+    concat(measurement_code, '_', format_timestamp('%Y%m%d%H', measured_at)) as measurement_id,
     *
 from cleaned
 

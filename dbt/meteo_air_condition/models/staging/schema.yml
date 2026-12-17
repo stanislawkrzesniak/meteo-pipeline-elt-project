@@ -144,3 +144,35 @@ models:
         description: "Timestamp indicating when the raw record was loaded into BigQuery."
         tests:
           - not_null
+
+  - name: stg_gios_air_api
+    description: "Cleaned and deduplicated hourly air quality measurements ingested from GIOŚ."
+    columns:
+      - name: measurement_id
+        description: "Unique measurement identifier composed of measurement_code and and hourly UTC timestamp (YYYYMMDDHH)."
+        data_tests:
+          - unique
+          - not_null
+
+      - name: sensor_id
+        description: "GIOŚ measurement sensor identifier."
+        data_tests:
+          - not_null
+
+      - name: measurement_code
+        description: "Station-parameter-mesurement_frequency code (e.g., DsCzerStraza-NO-1g)."
+        data_tests:
+          - not_null
+
+      - name: measurement_value
+        description: "Numeric measurement value (NULL if the raw reading was missing or invalid)."
+
+      - name: measured_at
+        description: "Measurement timestamp in the Europe/Warsaw timezone."
+        data_tests:
+          - not_null
+
+      - name: ingested_at
+        description: "Timestamp when the raw record was ingested into the RAW layer."
+        data_tests:
+          - not_null
