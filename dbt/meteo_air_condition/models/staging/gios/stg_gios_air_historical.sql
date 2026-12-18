@@ -32,7 +32,8 @@ shifted_rows as (
         SPLIT(czas_usredniania, '-')[safe_offset(1)] as czas_usredniania,
         jednostka,
         wartosc,
-        plik_zrodlowy
+        plik_zrodlowy,
+        ingested_at
     from source
     where trim(kod_stacji) = 'LbKra' 
 ),
@@ -58,7 +59,7 @@ cleaned as (
         {{ map_gios_averaging_time('czas_usredniania') }} as averaging_time,
         trim(jednostka) as unit,
         trim(plik_zrodlowy) as source_file,
-        safe_cast(trim(wartosc) as numeric) as mesurement_value,
+        safe_cast(trim(wartosc) as numeric) as measurement_value,
         timestamp_trunc(
             safe.parse_timestamp(
                 '%Y-%m-%d %H:%M:%E*S',
@@ -78,6 +79,6 @@ select
 from cleaned
 {{ filter_dev_date_range() }}
 qualify row_number() over(
-    partition by station_code, measured_at, indicator_code
+    partition by station_code, measured_at, indicator_code, averaging_time
     order by ingested_at desc
 ) = 1

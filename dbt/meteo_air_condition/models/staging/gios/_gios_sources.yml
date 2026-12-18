@@ -1,15 +1,116 @@
 version: 2
 
+version: 2
+
 sources:
   - name: gios
-    database: "{{ env_var('GCP_PROJECT_ID') }}"
+    description: "Raw air quality measurements and station metadata sourced from the Chief Inspectorate of Environmental Protection (GIOŚ) in Poland."
+    database: "{{ env_var('GCP_PROJECT_ID'), 'meteo-data-platform' }}"
     schema: raw
+
+    loaded_at_field: ingested_at
+
     tables:
       - name: air_quality_gios
-        description: "Hourly air condition data from GIOS public API"
+        description: "Near real-time hourly air quality measurements ingested via the public GIOŚ REST API."
+        freshness:
+          warn_after: {count: 3, period: hour}
+          error_after: {count: 12, period: hour}
+        columns:
+          - name: sensor_id
+            description: "Numeric identifier of the measurement sensor in the GIOŚ API."
+          - name: Kod stanowiska
+            description: "National measurement point (sensor) code."
+          - name: Data
+            description: "Measurement timestamp in local Polish time (Europe/Warsaw)."
+          - name: Wartość
+            description: "Raw measured pollutant concentration value."
+          - name: ingested_at
+            description: "UTC timestamp when the record was loaded into BigQuery."
+
       - name: air_quality_gios_historical
-        description: "Historical air condition data from GIOS archives"
+        description: "Historical air quality measurement archives downloaded as CSV files from the GIOŚ Measurement Data Bank."
+        freshness: null
+        columns:
+          - name: kod_stacji
+            description: "Monitoring station code."
+          - name: kod_stanowiska
+            description: "Measurement point (sensor) code."
+          - name: wskaznik
+            description: "Pollutant code or symbol."
+          - name: czas_usredniania
+            description: "Measurement averaging interval (e.g., 1g, 24g)."
+          - name: jednostka
+            description: "Unit of measurement (e.g., ug/m3)."
+          - name: czas_pomiaru
+            description: "Measurement UTC timestamp."
+          - name: wartosc
+            description: "Raw measured value."
+          - name: plik_zrodlowy
+            description: "Name of the source CSV archive file."
+          - name: ingested_at
+            description: "UTC timestamp when the archive file was loaded into BigQuery."
+
       - name: gios_metadata_stations
-        description: "GIOS stations metadata"
+        description: "Raw metadata dictionary of GIOŚ monitoring stations extracted from the official Excel archive."
+        freshness: null
+        columns:
+          - name: Kod stacji
+            description: "National monitoring station identifier code."
+          - name: Kod międzynarodowy
+            description: "International EEA station code."
+          - name: Nazwa stacji
+            description: "Official station name."
+          - name: Stary Kod stacji __o ile inny od aktualnego_
+            description: "Historical station code(s) separated by commas."
+          - name: Data uruchomienia
+            description: "Station activation date."
+          - name: Data zamknięcia
+            description: "Station closure date."
+          - name: Typ stacji
+            description: "Dominant emission source classification (e.g., tło, komunikacyjna)."
+          - name: Typ obszaru
+            description: "Surrounding area urbanization classification (e.g., miejski, pozamiejski)."
+          - name: Rodzaj stacji
+            description: "Physical structure type of the station."
+          - name: Województwo
+            description: "Polish administrative voivodeship."
+          - name: Miejscowość
+            description: "City or town name."
+          - name: Adres
+            description: "Street address of the station."
+          - name: WGS84 φ N
+            description: "Latitude coordinate in WGS84."
+          - name: WGS84 λ E
+            description: "Longitude coordinate in WGS84."
+          - name: ingested_at
+            description: "UTC timestamp when the metadata file was loaded into BigQuery."
+
       - name: gios_metadata_sensors
-        description: "GIOS sensors metadata"
+        description: "Raw metadata dictionary of GIOŚ measurement sensors extracted from the official Excel archive."
+        freshness: null
+        columns:
+          - name: Kod stanowiska
+            description: "Unique measurement sensor identifier code."
+          - name: Kod stacji
+            description: "Parent monitoring station code."
+          - name: Nazwa stacji
+            description: "Parent monitoring station name."
+          - name: Wskaźnik - kod
+            description: "Pollutant chemical symbol or short code."
+          - name: Wskaźnik
+            description: "Full Polish name of the measured pollutant."
+          - name: Czas uśredniania
+            description: "Measurement averaging interval."
+          - name: Typ pomiaru
+            description: "Measurement method (automatyczny or manualny)."
+          - name: Data uruchomienia
+            description: "Sensor activation date."
+          - name: Data zamknięcia
+            description: "Sensor deactivation date."
+          - name: Województwo
+            description: "Polish administrative voivodeship."
+          - name: Nazwa strefy
+            description: "Air quality assessment zone name."
+          - name: ingested_at
+            description: "UTC timestamp when the metadata file was loaded into BigQuery."

@@ -7,10 +7,14 @@ models:
     description: "Cleaned and deduplicated hourly air quality measurements ingested from GIOŚ."
     columns:
       - name: measurement_id
-        description: "Unique measurement identifier composed of sensor_code and and hourly UTC timestamp (YYYYMMDDHH)."
+        description: "Unique measurement identifier composed of sensor_code and hourly UTC timestamp (YYYYMMDDHH)."
         data_tests:
-          - unique
-          - not_null
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
 
       - name: sensor_id
         description: "GIOŚ measurement sensor identifier."
@@ -18,7 +22,65 @@ models:
           - not_null
 
       - name: sensor_code
-        description: "Station-parameter-mesurement_frequency code (e.g., DsCzerStraza-NO-1g)."
+        description: "Station-parameter-measurement_frequency code (e.g., DsCzerStraza-NO-1g)."
+
+      - name: measurement_value
+        description: "Numeric measurement value (NULL if the raw reading was missing or invalid)."
+
+      - name: measured_at
+        description: "Measurement timestamp truncated to the hour in UTC (converted from Europe/Warsaw source time)."
+
+      - name: ingested_at
+        description: "Timestamp when the raw record was ingested into the RAW layer."
+        data_tests:
+          - not_null
+
+  - name: stg_gios_air_historical
+    description: "Cleaned and deduplicated historical air quality measurements loaded from GIOŚ archive CSV files."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - station_code
+              - indicator_code
+              - averaging_time
+              - measured_at
+          config:
+            severity: error
+
+    columns:
+      - name: station_code
+        description: "Monitoring station identifier code (including fixed compound codes like LbKra-*)."
+        data_tests:
+          - not_null:
+              config:
+                severity: error
+
+      - name: sensor_code
+        description: "Measurement point (sensor) code (NULL in older historical archives)."
+
+      - name: indicator_code
+        description: "Chemical symbol or short code of the measured pollutant (extracted from source_file if missing)."
+        data_tests:
+          - not_null:
+              config:
+                severity: error
+
+      - name: averaging_time
+        description: "Standardized measurement averaging interval."
+        data_tests:
+          - not_null:
+              config:
+                severity: error
+          - accepted_values:
+              arguments:
+                values: ['1h', '24h', '2w', '1m']
+
+      - name: unit
+        description: "Unit of measurement (e.g., ug/m3, mg/m3)."
+
+      - name: source_file
+        description: "Name of the source archive file."
         data_tests:
           - not_null
 
@@ -26,12 +88,14 @@ models:
         description: "Numeric measurement value (NULL if the raw reading was missing or invalid)."
 
       - name: measured_at
-        description: "Measurement timestamp in the Europe/Warsaw timezone."
+        description: "Measurement timestamp truncated to the hour in UTC."
         data_tests:
-          - not_null
+          - not_null:
+              config:
+                severity: error
 
       - name: ingested_at
-        description: "Timestamp when the raw record was ingested into the RAW layer."
+        description: "UTC timestamp when the historical archive record was ingested into the RAW layer."
         data_tests:
           - not_null
 
@@ -40,16 +104,20 @@ models:
     columns:
       - name: station_code
         description: "Unique national identifier code of the monitoring station."
-        tests:
-          - unique
-          - not_null
+        data_tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
 
       - name: international_station_code
         description: "International European Environment Agency (EEA) station code."
 
       - name: station_name
         description: "Official name of the monitoring station."
-        tests:
+        data_tests:
           - not_null
 
       - name: old_station_codes
@@ -63,19 +131,19 @@ models:
 
       - name: station_type
         description: "Classification of the station based on dominant emission sources."
-        tests:
+        data_tests:
           - accepted_values:
               values: ['background', 'traffic', 'industrial']
 
       - name: area_type
         description: "Classification of the surrounding area urbanization level."
-        tests:
+        data_tests:
           - accepted_values:
               values: ['urban', 'suburban', 'rural']
 
       - name: station_kind
         description: "Physical structure or housing type of the monitoring station."
-        tests:
+        data_tests:
           - accepted_values:
               values:
                 - 'stationary_container'
@@ -95,14 +163,12 @@ models:
 
       - name: location_geog
         description: "BigQuery GEOGRAPHY point (WGS84) representing the station's coordinates."
-        tests:
+        data_tests:
           - not_null:
-              config:
-                severity: warn
 
       - name: ingested_at
         description: "UTC timestamp indicating when the raw metadata record was ingested into BigQuery."
-        tests:
+        data_tests:
           - not_null
 
   - name: stg_gios_sensors
@@ -110,26 +176,28 @@ models:
     columns:
       - name: sensor_code
         description: "Unique identifier code of the measurement point (sensor)."
-        tests:
-          - unique
-          - not_null
+        data_tests:
+          - unique:
+              config:
+                severity: error
+          - not_null:
+              config:
+                severity: error
 
       - name: station_code
         description: "Foreign key referencing the parent monitoring station in stg_gios_stations."
-        tests:
+        data_tests:
           - not_null
           - relationships:
               to: ref('stg_gios_stations')
               field: station_code
-              config:
-                severity: warn
 
       - name: station_name
         description: "Name of the parent monitoring station."
 
       - name: indicator_code
         description: "Chemical symbol or short code of the measured pollutant (e.g., PM10, PM2.5, NO2)."
-        tests:
+        data_tests:
           - not_null
 
       - name: indicator_name
@@ -137,13 +205,13 @@ models:
 
       - name: averaging_time
         description: "Measurement averaging interval."
-        tests:
+        data_tests:
           - accepted_values:
               values: ['1h', '24h', '2w', '1m']
 
       - name: measurement_type
         description: "Method of measurement collection (automatic or manual)."
-        tests:
+        data_tests:
           - accepted_values:
               values: ['automatic', 'manual']
 
@@ -156,10 +224,7 @@ models:
       - name: voivodeship
         description: "Polish administrative province (voivodeship) of the sensor."
 
-      - name: zone_name
-        description: "Air quality assessment zone name defined by GIOŚ."
-
       - name: ingested_at
         description: "UTC timestamp indicating when the raw metadata record was ingested into BigQuery."
-        tests:
+        data_tests:
           - not_null
