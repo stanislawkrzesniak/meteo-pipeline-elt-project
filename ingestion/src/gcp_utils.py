@@ -28,6 +28,7 @@ def load_records_to_bigquery(
     table_id: str,
     schema: list[bigquery.SchemaField],
     partition_field: str = "ingested_at",
+    partition_type: bigquery.TimePartitioningType = bigquery.TimePartitioningType.DAY,
     cluster_fields: list[str] | None = None,
 ) -> None:
     """Loads a list of Python dicts from memory directly into a partitioned BigQuery table."""
@@ -37,7 +38,7 @@ def load_records_to_bigquery(
         write_disposition=bigquery.WriteDisposition.WRITE_APPEND,
         ignore_unknown_values=True,
         time_partitioning=bigquery.TimePartitioning(
-            type_=bigquery.TimePartitioningType.DAY,
+            type_=partition_type,
             field=partition_field,
         ),
         clustering_fields=cluster_fields or ["kod_stacji"],

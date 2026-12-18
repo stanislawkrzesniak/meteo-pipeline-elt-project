@@ -30,7 +30,7 @@ cleaned as (
 )
 
 select 
-    concat(sensor_code, '_', format_timestamp('%Y%m%d%H', measured_at)) as measurement_id,
+    
     *
 from cleaned
 {{ filter_dev_date_range() }}

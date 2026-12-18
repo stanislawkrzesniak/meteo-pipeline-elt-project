@@ -54,6 +54,7 @@ RAW_CSV_SCHEMA = [
 ] + [
     bigquery.SchemaField("source_file", "STRING"),
     bigquery.SchemaField("ingested_at", "TIMESTAMP"),
+    bigquery.SchemaField("measured_at", "TIMESTAMP", mode="REQUIRED"),
 ]
 
 
@@ -93,6 +94,17 @@ def parse_zip_to_records(zip_bytes: bytes, source_filename: str, ingested_at: da
                     }
                     record["source_file"] = source_filename
                     record["ingested_at"] = ingested_iso
+                    
+                    measured_at_dt = datetime(
+                        year=int(rok),
+                        month=int(miesiac),
+                        day=int(dzien),
+                        hour=int(godzina),
+                        tzinfo=timezone.utc,
+                    )
+
+                    record["measured_at"] = measured_at_dt.isoformat()
+                    
                     records.append(record)
 
     return records
@@ -123,8 +135,9 @@ def ingest_single_zip(session: requests.Session, folder: str, zip_filename: str)
         records=records,
         table_id=table_id,
         schema=RAW_CSV_SCHEMA,
-        partition_field="ingested_at",
-        cluster_fields=["kod_stacji"],
+        partition_field="measured_at",  # lub nazwa Twojej kolumny TIMESTAMP z czasem pomiaru
+        partition_type=bigquery.TimePartitioningType.MONTH,
+        cluster_fields=["kod_stacji", "measured_at"],
     )
 
 

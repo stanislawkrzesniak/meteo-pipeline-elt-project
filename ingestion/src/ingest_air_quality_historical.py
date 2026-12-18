@@ -158,9 +158,13 @@ def parse_excel_to_df(file_bytes: bytes, excel_name: str,ingest_at: datetime) ->
     data_df = data_df.rename(columns={0: "czas_pomiaru"})
 
     # Filter out non-timestamp footer rows (e.g. Min/Max/Avg summaries) while keeping string format
-    valid_ts_mask = pd.to_datetime(data_df["czas_pomiaru"], errors="coerce").notna()
-    data_df = data_df[valid_ts_mask].copy()
-    data_df["czas_pomiaru"] = data_df["czas_pomiaru"].astype(str).str.strip()
+    parsed_ts = pd.to_datetime(data_df["czas_pomiaru"], errors="coerce")
+    data_df = data_df[parsed_ts.notna()].copy()
+    data_df["czas_pomiaru"] = (
+        parsed_ts[parsed_ts.notna()]
+        .dt.tz_localize("Etc/GMT-1")  # CET time
+        .dt.tz_convert("UTC")
+    )
 
     long_df = data_df.melt(id_vars=["czas_pomiaru"], var_name="col_id", value_name="wartosc")
 
@@ -200,7 +204,11 @@ def load_zip_from_gcs_to_bq(
     job_config = bigquery.LoadJobConfig(
         schema=RAW_BQ_SCHEMA,
         write_disposition=bigquery.WriteDisposition.WRITE_APPEND,
-        clustering_fields=["kod_stacji", "wskaznik"],
+        time_partitioning=bigquery.TimePartitioning(
+        type_=bigquery.TimePartitioningType.MONTH,
+        field="czas_pomiaru",
+        ),
+    clustering_fields=["kod_stacji", "wskaznik", "czas_pomiaru"],
     )
 
     now = datetime.now(timezone.utc)

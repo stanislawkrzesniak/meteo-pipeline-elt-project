@@ -5,30 +5,37 @@ models:
 
   - name: stg_gios_air_api
     description: "Cleaned and deduplicated hourly air quality measurements ingested from GIOŚ."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - sensor_code
+              - measured_at
+          config:
+            severity: error
+    
     columns:
-      - name: measurement_id
-        description: "Unique measurement identifier composed of sensor_code and hourly UTC timestamp (YYYYMMDDHH)."
-        data_tests:
-          - unique:
-              config:
-                severity: error
-          - not_null:
-              config:
-                severity: error
-
       - name: sensor_id
         description: "GIOŚ measurement sensor identifier."
         data_tests:
-          - not_null
+          - not_null:
 
       - name: sensor_code
-        description: "Station-parameter-measurement_frequency code (e.g., DsCzerStraza-NO-1g)."
+        description: "Station-parameter-averaging_time code (e.g., DsCzerStraza-NO-1g)."
+        data_tests:
+          - not_null:
+              config:
+                severity: error
 
       - name: measurement_value
         description: "Numeric measurement value (NULL if the raw reading was missing or invalid)."
 
       - name: measured_at
         description: "Measurement timestamp truncated to the hour in UTC (converted from Europe/Warsaw source time)."
+        data_tests:
+          - not_null:
+              config:
+                severity: error
 
       - name: ingested_at
         description: "Timestamp when the raw record was ingested into the RAW layer."

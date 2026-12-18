@@ -18,7 +18,7 @@ mapped_codes as (
 
     -- 2. Actual station_code mapped on itself
     select
-        station_code,
+        station_code as current_station_code,
         station_code as legacy_station_code
     from stations
 )

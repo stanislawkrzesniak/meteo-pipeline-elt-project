@@ -1,10 +1,26 @@
+{{
+    config(
+        materialized='incremental',
+        unique_key='measurement_id',
+        incremental_strategy='merge',
+        incremental_predicates=[
+            "DBT_INTERNAL_DEST.measured_at >= timestamp_sub(current_timestamp(), interval {{ var('lookback_days') }} day)"
+        ],
+        partition_by={
+            "field": "measured_at",
+            "data_type": "timestamp",
+            "granurality": "month"
+        },
+        cluster_by=[
+            'station_id_long',
+            'measured_at'
+        ]
+    )
+}}
+
+{% if not is_incremental() %}
 with historical_imgw_measurements as(
     select 
-        concat(
-            station_id_long,
-            '_',
-            format_timestamp('%Y-%m-%d_%H', measured_at) 
-        ) as measurement_id,
         station_id_long,
         station_name,
         cloudiness,
@@ -35,14 +51,10 @@ with historical_imgw_measurements as(
         1 as priority
     from {{ ref('stg_imgw_synop_historical') }}
 ),
+{% endif %}
 
 api_imgw_measurements as(
     select 
-        concat(
-            stations.station_id_long,
-            '_',
-            format_timestamp('%Y-%m-%d_%H', synop.measured_at) 
-        ) as measurement_id,
         stations.station_id_long, 
         synop.station_name,
         cast(null as INT64) as cloudiness,
@@ -61,29 +73,32 @@ api_imgw_measurements as(
     inner join {{ ref('stg_imgw_stations_scd') }} as stations
         on synop.station_id = stations.station_id
         and date(synop.measured_at) between stations.valid_from and stations.valid_to
+    {% if is_incremental() %} 
+        where synop.ingested_at >= timestamp_sub(current_timestamp(), interval {{ var('lookback_days') }} day) 
+    {% endif %}    
 ),
 
 unioned as(
-    select *
-    from historical_imgw_measurements
+    select * from api_imgw_measurements
 
+    {% if not is_incremental() %}
     union all
-
-    select *
-    from api_imgw_measurements
+    select * from historical_imgw_measurements
+    {% endif %}
 ),
 
 deduplicated as (
-    select *
+    select 
+        *
     from unioned
     qualify row_number() over (
-        partition by measurement_id
+        partition by station_id_long, measured_at
         order by priority asc
     ) = 1
 )
 
 select 
-    measurement_id,
+    {{ dbt_utils.generate_surrogate_key(['station_id_long', 'measured_at'])}} as measurement_id,
     station_id_long,
     station_name,
     cloudiness,
