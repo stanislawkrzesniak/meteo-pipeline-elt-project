@@ -133,24 +133,27 @@ models:
         description: "Classification of the station based on dominant emission sources."
         data_tests:
           - accepted_values:
-              values: ['background', 'traffic', 'industrial']
+              arguments:
+                values: ['background', 'traffic', 'industrial']
 
       - name: area_type
         description: "Classification of the surrounding area urbanization level."
         data_tests:
           - accepted_values:
-              values: ['urban', 'suburban', 'rural']
+              arguments:
+                values: ['urban', 'suburban', 'rural']
 
       - name: station_kind
         description: "Physical structure or housing type of the monitoring station."
         data_tests:
           - accepted_values:
-              values:
-                - 'stationary_container'
-                - 'mobile'
-                - 'distributed'
-                - 'indoor'
-                - 'freestanding_dust_sampler'
+              arguments:
+                values:
+                  - 'stationary_container'
+                  - 'mobile'
+                  - 'distributed'
+                  - 'indoor'
+                  - 'freestanding_dust_sampler'
 
       - name: voivodeship
         description: "Polish administrative province (voivodeship) where the station is located."
@@ -164,7 +167,7 @@ models:
       - name: location_geog
         description: "BigQuery GEOGRAPHY point (WGS84) representing the station's coordinates."
         data_tests:
-          - not_null:
+          - not_null
 
       - name: ingested_at
         description: "UTC timestamp indicating when the raw metadata record was ingested into BigQuery."
@@ -189,8 +192,9 @@ models:
         data_tests:
           - not_null
           - relationships:
-              to: ref('stg_gios_stations')
-              field: station_code
+              arguments:
+                to: ref('stg_gios_stations')
+                field: station_code
 
       - name: station_name
         description: "Name of the parent monitoring station."
@@ -207,13 +211,15 @@ models:
         description: "Measurement averaging interval."
         data_tests:
           - accepted_values:
-              values: ['1h', '24h', '2w', '1m']
+              arguments:
+                values: ['1h', '24h', '2w', '1m']
 
       - name: measurement_type
         description: "Method of measurement collection (automatic or manual)."
         data_tests:
           - accepted_values:
-              values: ['automatic', 'manual']
+              arguments:
+                values: ['automatic', 'manual']
 
       - name: opened_at
         description: "Date when the measurement sensor was activated."

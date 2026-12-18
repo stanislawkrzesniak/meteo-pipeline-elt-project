@@ -1,21 +1,20 @@
 version: 2
 
-version: 2
-
 sources:
   - name: gios
     description: "Raw air quality measurements and station metadata sourced from the Chief Inspectorate of Environmental Protection (GIOŚ) in Poland."
-    database: "{{ env_var('GCP_PROJECT_ID'), 'meteo-data-platform' }}"
+    database: "{{ env_var('GCP_PROJECT_ID') }}"
     schema: raw
-
-    loaded_at_field: ingested_at
+    config:
+      loaded_at_field: ingested_at
 
     tables:
       - name: air_quality_gios
         description: "Near real-time hourly air quality measurements ingested via the public GIOŚ REST API."
-        freshness:
-          warn_after: {count: 3, period: hour}
-          error_after: {count: 12, period: hour}
+        config:
+          freshness:
+            warn_after: {count: 3, period: hour}
+            error_after: {count: 12, period: hour}
         columns:
           - name: sensor_id
             description: "Numeric identifier of the measurement sensor in the GIOŚ API."
@@ -30,7 +29,8 @@ sources:
 
       - name: air_quality_gios_historical
         description: "Historical air quality measurement archives downloaded as CSV files from the GIOŚ Measurement Data Bank."
-        freshness: null
+        config:
+          freshness: null
         columns:
           - name: kod_stacji
             description: "Monitoring station code."
@@ -53,7 +53,8 @@ sources:
 
       - name: gios_metadata_stations
         description: "Raw metadata dictionary of GIOŚ monitoring stations extracted from the official Excel archive."
-        freshness: null
+        config:
+          freshness: null
         columns:
           - name: Kod stacji
             description: "National monitoring station identifier code."
@@ -88,7 +89,8 @@ sources:
 
       - name: gios_metadata_sensors
         description: "Raw metadata dictionary of GIOŚ measurement sensors extracted from the official Excel archive."
-        freshness: null
+        config:
+          freshness: null
         columns:
           - name: Kod stanowiska
             description: "Unique measurement sensor identifier code."

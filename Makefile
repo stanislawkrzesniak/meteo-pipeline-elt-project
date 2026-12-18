@@ -48,6 +48,10 @@ build-push: ## Build and push both Docker images to GCP Artifact Registry
 	docker build -t $(DBT_IMAGE) ./dbt_modelling
 	docker push $(DBT_IMAGE)
 
+# --- HISTORICAL INGESTION ---
+run-gios-historical:
+	cd ingestion && uv run python -m src.ingest_air_quality_historical
+
 # --- CLOUD PIPELINE EXECUTION ---
 run-ingest: ## Manually trigger the IMGW ingestion job in Cloud Run
 	gcloud run jobs execute imgw-ingest-job --region=$(REGION) --wait

@@ -1,15 +1,5 @@
 with source as (
     select * from {{ source('imgw', 'imgw_synop_csv')}}
-),
-
-deduplicated as (
-    select 
-        *,
-        row_number() over(
-            partition by kod_stacji, rok, miesiac, dzien, godzina
-            order by ingested_at desc
-        ) as rn
-    from source
     where kod_stacji is not null
       and rok is not null
       and miesiac is not null
@@ -17,10 +7,10 @@ deduplicated as (
       and godzina is not null
 ),
 
-cleaned as (
+casted as (
     select
-        trim(kod_stacji) as csv_station_code,
-        upper(trim(nazwa_stacji)) as station_name,
+        trim(kod_stacji) as station_id_long,
+        initcap(trim(nazwa_stacji)) as station_name,
         safe.parse_timestamp(
             '%Y-%m-%d %H:%M:%S',
             concat(
@@ -39,17 +29,23 @@ cleaned as (
         {{ clean_imgw_metric('wilgotnosc_wzgledna', 'status_wilgotnosc_wzgledna', 'relative_humidity_pct') }},
         {{ clean_imgw_metric('cisnienie_stacja', 'status_cisnienie_stacja', 'absolute_pressure_hpa') }},
         {{ clean_imgw_metric('cisnienie_morze', 'status_cisnienie_morze', 'pressure_sea_level_hpa') }},
-        {{ clean_imgw_metric('opad_6h', 'status_opad_6h', 'total_precipitation_6h_mm', 'numeric', zero_on_no_phenomenon=true) }},
+        {{ clean_imgw_metric('opad_6h', 'status_opad_6h', 'total_precipitation_6h_mm', zero_on_no_phenomenon=true) }},
         trim(source_file) as source_file,
         ingested_at
 
-    from deduplicated
-    where rn = 1
+    from source
+),
+
+cleaned as (
+    select *
+    from casted 
+    where measured_at is not null
 )
 
-select 
-    concat(station_name, '_', format_timestamp('%Y%m%d%H', measured_at)) as measurement_id,
-    *
+select *
 from cleaned
-
 {{ filter_dev_date_range() }}
+qualify row_number() over(
+    partition by station_id_long, measured_at
+    order by ingested_at desc
+) = 1

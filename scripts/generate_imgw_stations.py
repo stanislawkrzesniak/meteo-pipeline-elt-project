@@ -20,8 +20,8 @@ df = pd.DataFrame(data)
 print(df.head())
 
 COLS_MAP = {
-    "kod stacji": "station_code",
-    "kod 9-znakowy": "station_code_9",
+    "kod stacji": "station_id",
+    "kod 9-znakowy": "station_id_long",
     "nazwa stacji": "station_name",
     "rodzaj stacji": "station_type",
     "latitude": "latitude",
@@ -55,8 +55,8 @@ df_selected.loc[mask, "valid_to"] = (
     df_selected.loc[mask, "valid_to"].astype(int) - 1).astype(str) + "-12-31"
 
 scd_cols = [
-    "station_code",
-    "station_code_9",
+    "station_id",
+    "station_id_long",
     "station_name",
     "station_type",
     "latitude",
@@ -65,7 +65,7 @@ scd_cols = [
 ]
 
 scd_df = df_selected.sort_values(
-    by=["station_code", "valid_from"]).reset_index(drop=True)
+    by=["station_id", "valid_from"]).reset_index(drop=True)
 
 is_new_version = (scd_df[scd_cols] != scd_df[scd_cols].shift()).any(axis=1)
 scd_df["version_group"] = is_new_version.cumsum()
@@ -81,5 +81,5 @@ scd_collapsed = (
 
 
 scd_collapsed.to_csv(
-    "../dbt/meteo_air_condition/seeds/dim_imgw_stations_scd.csv", index=False, encoding="utf-8"
+    "../dbt/meteo_air_condition/seeds/imgw_stations_scd.csv", index=False, encoding="utf-8"
 )

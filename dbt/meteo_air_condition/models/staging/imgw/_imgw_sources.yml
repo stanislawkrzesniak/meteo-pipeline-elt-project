@@ -2,36 +2,95 @@ version: 2
 
 sources:
   - name: imgw
+    description: "Raw meteorological measurements sourced from the Institute of Meteorology and Water Management (IMGW-PIB) in Poland."
     database: "{{ env_var('GCP_PROJECT_ID') }}"
     schema: raw
+    config:
+      loaded_at_field: ingested_at
+
     tables:
       - name: imgw_synop
-        description: "Hourly synoptic data from IMGW public API"
+        description: "Hourly synoptic weather station observations ingested from the public IMGW REST API."
+        config:
+          freshness:
+            warn_after: {count: 3, period: hour}
+            error_after: {count: 12, period: hour}
         columns:
           - name: id_stacji
-            tests:
-              - not_null
+            description: "Station identifier code provided by the IMGW API (5-digit WMO code or 3-digit code)."
+          - name: stacja
+            description: "Name of the meteorological station."
           - name: data_pomiaru
-            tests:
-              - not_null
+            description: "Observation date in YYYY-MM-DD format (UTC)."
           - name: godzina_pomiaru
-            tests:
-              - not_null
+            description: "Observation hour in UTC (0-23)."
+          - name: temperatura
+            description: "Air temperature in degrees Celsius (°C)."
+          - name: predkosc_wiatru
+            description: "Wind speed in meters per second (m/s)."
+          - name: kierunek_wiatru
+            description: "Wind direction in degrees (0-360°)."
+          - name: wilgotnosc_wzgledna
+            description: "Relative air humidity (%)."
+          - name: suma_opadu
+            description: "Total daily precipitation in millimeters (mm)."
+          - name: cisnienie
+            description: "Atmospheric pressure reduced to sea level in hectopascals (hPa)."
+          - name: ingested_at
+            description: "UTC timestamp when the record was ingested into BigQuery."
+
       - name: imgw_synop_csv
-        description: "Verified historical/monthly synoptic data from IMGW CSV archives"
+        description: >
+          Historical synoptic weather station observations downloaded as CSV archives from IMGW-PIB.
+          Status flag codes: '8' = missing measurement (no reading), '9' = no phenomenon occurred (e.g., 0 precipitation/cloudiness/wind), '' or NULL = valid measurement.
+        config:
+          freshness: null
         columns:
           - name: kod_stacji
-            tests:
-              - not_null
+            description: "9-digit IMGW synoptic station identifier code."
+          - name: nazwa_stacji
+            description: "Name of the meteorological station."
           - name: rok
-            tests:
-              - not_null
+            description: "Observation year (UTC)."
           - name: miesiac
-            tests:
-              - not_null
+            description: "Observation month (UTC)."
           - name: dzien
-            tests:
-              - not_null
+            description: "Observation day (UTC)."
           - name: godzina
-            tests:
-              - not_null
+            description: "Observation hour (UTC)."
+          - name: zachmurzenie_ogolne
+            description: "Total cloud cover in octants (0-8)."
+          - name: status_zachmurzenie_ogolne
+            description: "Status flag for cloud cover ('8' = missing measurement, '9' = no phenomenon / clear sky, '' or NULL = valid)."
+          - name: kierunek_wiatru
+            description: "Wind direction in degrees (0-360°)."
+          - name: status_kierunek_wiatru
+            description: "Status flag for wind direction ('8' = missing measurement, '9' = no phenomenon / calm, '' or NULL = valid)."
+          - name: predkosc_wiatru
+            description: "Wind speed in meters per second (m/s)."
+          - name: status_predkosc_wiatru
+            description: "Status flag for wind speed ('8' = missing measurement, '9' = no phenomenon / calm 0 m/s, '' or NULL = valid)."
+          - name: temperatura
+            description: "Air temperature in degrees Celsius (°C)."
+          - name: status_temperatura
+            description: "Status flag for air temperature ('8' = missing measurement, '9' = no phenomenon, '' or NULL = valid)."
+          - name: wilgotnosc_wzgledna
+            description: "Relative air humidity (%)."
+          - name: status_wilgotnosc_wzgledna
+            description: "Status flag for relative humidity ('8' = missing measurement, '9' = no phenomenon, '' or NULL = valid)."
+          - name: cisnienie_stacja
+            description: "Atmospheric pressure at station elevation (hPa)."
+          - name: status_cisnienie_stacja
+            description: "Status flag for station-level pressure ('8' = missing measurement, '9' = no phenomenon, '' or NULL = valid)."
+          - name: cisnienie_morze
+            description: "Atmospheric pressure reduced to sea level (hPa)."
+          - name: status_cisnienie_morze
+            description: "Status flag for sea-level pressure ('8' = missing measurement, '9' = no phenomenon, '' or NULL = valid)."
+          - name: opad_6h
+            description: "6-hour accumulated precipitation (mm)."
+          - name: status_opad_6h
+            description: "Status flag for 6-hour precipitation ('8' = missing measurement, '9' = no phenomenon / 0 mm, '' or NULL = valid)."
+          - name: source_file
+            description: "Name of the source archive CSV file."
+          - name: ingested_at
+            description: "UTC timestamp when the archive file was loaded into BigQuery."

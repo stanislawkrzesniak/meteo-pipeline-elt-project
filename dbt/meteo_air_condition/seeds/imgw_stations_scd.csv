@@ -1,4 +1,4 @@
-station_code,station_code_9,station_name,station_type,latitude,longitude,elevation_m,valid_from,valid_to
+station_id,station_id_long,station_name,station_type,latitude,longitude,elevation_m,valid_from,valid_to
 100,354150100,Kołobrzeg,synoptyczna,54.1825,15.57972222,3,1951-01-01,2018-04-08
 100,354150100,Kołobrzeg-Dźwirzyno,synoptyczna,54.1586111,15.38888889,4,2018-04-09,
 105,354160105,Koszalin,synoptyczna,54.2,16.15,30,1951-01-01,1959-12-31

@@ -6,7 +6,7 @@ with source as (
       and `Data` is not null
 ),
 
-cleaned as (
+casted as (
     select 
         trim(cast(sensor_id as string)) as sensor_id,
         trim(`Kod stanowiska`) as sensor_code,
@@ -21,7 +21,12 @@ cleaned as (
         ) as measured_at,
         ingested_at
     from source
-    qualify measured_at is not null
+),
+
+cleaned as (
+    select *
+    from casted 
+    where measured_at is not null
 )
 
 select 

@@ -46,6 +46,7 @@ models:
       +schema: marts
       +materialized: incremental
 
+
 tests:
   +severity: warn          # default
   meteo_air_condition:

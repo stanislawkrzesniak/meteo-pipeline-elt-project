@@ -155,7 +155,7 @@ def parse_excel_to_df(file_bytes: bytes, excel_name: str,ingest_at: datetime) ->
     # Slice measurement rows and melt wide table into long format
     valid_col_ids = [0] + meta_df["col_id"].tolist()
     data_df = raw_df.iloc[data_start_idx:, valid_col_ids].copy()
-    data_df.rename(columns={0: "czas_pomiaru"}, inplace=True)
+    data_df = data_df.rename(columns={0: "czas_pomiaru"})
 
     # Filter out non-timestamp footer rows (e.g. Min/Max/Avg summaries) while keeping string format
     valid_ts_mask = pd.to_datetime(data_df["czas_pomiaru"], errors="coerce").notna()
@@ -183,6 +183,7 @@ def parse_excel_to_df(file_bytes: bytes, excel_name: str,ingest_at: datetime) ->
         "jednostka",
         "wartosc",
         "plik_zrodlowy",
+        "ingested_at"
     ]
     return result_df[cols_order]
 

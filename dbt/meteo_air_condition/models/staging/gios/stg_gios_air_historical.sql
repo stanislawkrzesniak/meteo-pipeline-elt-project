@@ -44,7 +44,7 @@ unioned as (
     select * from shifted_rows
 ),
 
-cleaned as (
+casted as (
     select 
         trim(kod_stacji) as station_code,
         trim(kod_stanowiska) as sensor_code,
@@ -70,8 +70,13 @@ cleaned as (
         )as measured_at,
         ingested_at
     from unioned
-    qualify indicator_code is not null
-        and measured_at is not null
+),
+
+cleaned as (
+    select *
+    from casted 
+    where measured_at is not null
+      and indicator_code is not null
 )
 
 select 
