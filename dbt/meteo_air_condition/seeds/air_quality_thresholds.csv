@@ -1,0 +1,31 @@
+pollutant,air_quality_index,threshold_min
+PM10,Very good,0
+PM10,Good,20
+PM10,Moderate,50
+PM10,Satisfactory,80
+PM10,Poor,110
+PM10,Very poor,150
+PM2.5,Very good,0
+PM2.5,Good,13
+PM2.5,Moderate,35
+PM2.5,Satisfactory,55
+PM2.5,Poor,75
+PM2.5,Very poor,110
+O3,Very good,0
+O3,Good,70
+O3,Moderate,120
+O3,Satisfactory,150
+O3,Poor,180
+O3,Very poor,240
+NO2,Very good,0
+NO2,Good,40
+NO2,Moderate,100
+NO2,Satisfactory,150
+NO2,Poor,230
+NO2,Very poor,400
+SO2,Very good,0
+SO2,Good,50
+SO2,Moderate,100
+SO2,Satisfactory,200
+SO2,Poor,350
+SO2,Very poor,500
