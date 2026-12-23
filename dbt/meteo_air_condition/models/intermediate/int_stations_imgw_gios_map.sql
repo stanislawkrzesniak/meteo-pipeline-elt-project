@@ -1,11 +1,11 @@
 with imgw_stations as (
     select 
+        imgw_station_sk,
         station_id_long,
         location_geog,
         valid_from,
         valid_to
-    from {{ ref('stg_imgw_stations_scd') }}
-    where station_type = 'synoptic'
+    from {{ ref('int_imgw_stations') }}
 ),
 
 gios_stations as (
@@ -52,6 +52,7 @@ time_periods as (
 stations_distances as (
     select 
         g.station_code as gios_station_code,
+        i.imgw_station_sk,
         i.station_id_long as imgw_station_id_long,
         st_distance(i.location_geog, g.location_geog) as distance_m,
         t.valid_from,
@@ -74,14 +75,10 @@ stations_distances as (
 with_lag as (
     select 
         *,
-        lag(imgw_station_id_long) over(
+        lag(imgw_station_sk) over(
             partition by gios_station_code 
             order by valid_from asc
-        ) as prev_imgw_id,
-        lag(distance_m) over(
-            partition by gios_station_code 
-            order by valid_from asc
-        ) as prev_distance_m,
+        ) as prev_imgw_sk,
         lag(valid_to) over(
             partition by gios_station_code 
             order by valid_from asc
@@ -92,13 +89,13 @@ with_lag as (
 with_change_flag  as (
     select 
         gios_station_code,
+        imgw_station_sk,
         imgw_station_id_long,
         distance_m,
         valid_from,
         valid_to,
         case 
-            when imgw_station_id_long = prev_imgw_id
-                and distance_m = prev_distance_m
+            when imgw_station_sk = prev_imgw_sk
                 and prev_valid_to + interval 1 day = valid_from 
             then 0
             else 1
@@ -109,6 +106,7 @@ with_change_flag  as (
 with_island_id as (
     select 
         gios_station_code,
+        imgw_station_sk,
         imgw_station_id_long,
         distance_m,
         valid_from,
@@ -124,6 +122,7 @@ with_island_id as (
 compacted as (
     select 
         gios_station_code,
+        any_value(imgw_station_sk) as imgw_station_sk,
         any_value(imgw_station_id_long) as imgw_station_id_long,
         any_value(distance_m) as distance_m,
         min(valid_from) as valid_from,

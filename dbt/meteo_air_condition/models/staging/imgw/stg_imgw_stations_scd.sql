@@ -3,6 +3,7 @@ with source as (
     from {{ ref('imgw_stations_scd') }}
     where station_id is not null
         and station_id_long is not null
+        and valid_from is not null
 ),
 
 cleaned as (

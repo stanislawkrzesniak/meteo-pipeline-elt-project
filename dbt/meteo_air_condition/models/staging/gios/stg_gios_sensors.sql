@@ -19,7 +19,10 @@ cleaned as (
         ) as opened_at,
         safe.parse_date(
             '%Y-%m-%d',
-            left(trim(`Data zamknięcia`), 10)
+            coalesce(
+                left(nullif(trim(`Data zamknięcia`), ''), 10),
+                '9999-12-31'
+            )
         ) as closed_at,
         initcap(trim(`Województwo`)) as voivodeship,
         safe.parse_timestamp(
