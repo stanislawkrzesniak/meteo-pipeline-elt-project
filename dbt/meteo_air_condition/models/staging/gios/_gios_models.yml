@@ -18,7 +18,7 @@ models:
       - name: sensor_id
         description: "GIOŚ measurement sensor identifier."
         data_tests:
-          - not_null:
+          - not_null
 
       - name: sensor_code
         description: "Station-parameter-averaging_time code (e.g., DsCzerStraza-NO-1g)."

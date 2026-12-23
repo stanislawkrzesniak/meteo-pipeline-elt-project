@@ -4,12 +4,12 @@
         unique_key='measurement_id',
         incremental_strategy='merge',
         incremental_predicates=[
-            "DBT_INTERNAL_DEST.measured_at >= timestamp_sub(current_timestamp(), interval {{ var('lookback_days') }} day)"
+            "DBT_INTERNAL_DEST.measured_at >= timestamp_sub(current_timestamp(), interval " ~ var('lookback_days') ~ " day)"
         ],
         partition_by={
             "field": "measured_at",
             "data_type": "timestamp",
-            "granurality": "month"
+            "granularity": "month"
         },
         cluster_by=[
             'station_id_long',
@@ -18,8 +18,33 @@
     )
 }}
 
+with api_imgw_measurements as(
+    select 
+        stations.station_id_long, 
+        synop.station_name,
+        cast(null as INT64) as cloudiness,
+        synop.wind_direction_deg,
+        synop.wind_speed_ms,
+        synop.temperature_c,
+        synop.relative_humidity_pct,
+        synop.pressure_sea_level_hpa,
+        cast(null as numeric) total_precipitation_6h_mm,
+        synop.precipitation_24h_mm,
+        synop.measured_at,
+        synop.ingested_at,
+        2 as priority
+    from {{ ref('stg_imgw_synop_api') }} as synop
+    -- Map short API station_id to 9-digit station_id_long using SCD Type 2 validity dates
+    inner join {{ ref('stg_imgw_stations_scd') }} as stations
+        on synop.station_id = stations.station_id
+        and date(synop.measured_at) between stations.valid_from and stations.valid_to
+    {% if is_incremental() %} 
+        where synop.ingested_at >= timestamp_sub(current_timestamp(), interval {{ var('lookback_days') }} day) 
+    {% endif %}    
+),
+
 {% if not is_incremental() %}
-with historical_imgw_measurements as(
+historical_imgw_measurements as(
     select 
         station_id_long,
         station_name,
@@ -52,31 +77,6 @@ with historical_imgw_measurements as(
     from {{ ref('stg_imgw_synop_historical') }}
 ),
 {% endif %}
-
-api_imgw_measurements as(
-    select 
-        stations.station_id_long, 
-        synop.station_name,
-        cast(null as INT64) as cloudiness,
-        synop.wind_direction_deg,
-        synop.wind_speed_ms,
-        synop.temperature_c,
-        synop.relative_humidity_pct,
-        synop.pressure_sea_level_hpa,
-        cast(null as numeric) total_precipitation_6h_mm,
-        synop.precipitation_24h_mm,
-        synop.measured_at,
-        synop.ingested_at,
-        2 as priority
-    from {{ ref('stg_imgw_synop_api') }} as synop
-    -- Map short API station_id to 9-digit station_id_long using SCD Type 2 validity dates
-    inner join {{ ref('stg_imgw_stations_scd') }} as stations
-        on synop.station_id = stations.station_id
-        and date(synop.measured_at) between stations.valid_from and stations.valid_to
-    {% if is_incremental() %} 
-        where synop.ingested_at >= timestamp_sub(current_timestamp(), interval {{ var('lookback_days') }} day) 
-    {% endif %}    
-),
 
 unioned as(
     select * from api_imgw_measurements

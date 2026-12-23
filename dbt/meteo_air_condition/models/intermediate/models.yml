@@ -1,0 +1,10 @@
+models:
+  - name: int_gios_station_code_map # nazwa Twojego modelu
+    columns:
+      - name: legacy_station_code
+        data_tests:
+          - unique
+          - not_null
+      - name: current_station_code
+        data_tests:
+          - not_null

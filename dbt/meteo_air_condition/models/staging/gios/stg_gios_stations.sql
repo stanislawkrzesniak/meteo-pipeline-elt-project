@@ -16,7 +16,10 @@ cleaned as (
         ) as opened_at,
         safe.parse_date(
             '%Y-%m-%d',
-            left(trim(`Data zamknięcia`), 10)
+            coalesce(
+                left(nullif(trim(`Data zamknięcia`), ''), 10),
+                '9999-12-31'
+            )
         ) as closed_at,
         {{ map_gios_station_type('`Typ stacji`') }} as station_type,
         {{ map_gios_area_type('`Typ obszaru`') }} as area_type,
